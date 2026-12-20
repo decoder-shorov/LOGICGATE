@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOGICGATE — Smart Study & Student Portal</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Plus Jakarta Sans & Hind Siliguri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Hind Siliguri', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Hind Siliguri', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              bg: '#060B18',
+              card: 'rgba(15, 23, 42, 0.72)',
+              border: 'rgba(56, 189, 248, 0.14)',
+              cyan: '#06B6D4',
+              emerald: '#10B981',
+              indigo: '#6366F1',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #060B18;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: #E2E8F0;
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+    }
+
+    .glass {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .glass-strong {
+      background: rgba(11, 18, 36, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .grid-bg {
+      background-size: 40px 40px;
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    }
+
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060B18;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #06B6D4;
+    }
+
+    /* Print styling specifically for Result Card */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #printable-result, #printable-result * {
+        visibility: visible !important;
+      }
+      #printable-result {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #0f172a !important;
+        color: #f8fafc !important;
+        border: 1px solid #334155 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col grid-bg antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Header & Navigation -->
+  <header class="sticky top-0 z-40 glass-strong border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-4">
+        <!-- Brand Logo -->
+        <button onclick="switchTab('results')" class="flex items-center gap-3 group text-left focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-indigo-500 to-emerald-500 p-[1.5px] shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+            <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+              <!-- Logic Gate Symbol SVG -->
+              <svg class="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 8h4" />
+                <path d="M3 16h4" />
+                <path d="M7 5h4a7 7 0 0 1 0 14H7V5z" />
+                <path d="M18 12h3" />
+                <circle cx="19.5" cy="12" r="1" fill="currentColor" class="text-emerald-400" />
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="font-display font-extrabold text-lg tracking-wider bg-gradient-to-r from-white via-cyan-200 to-emerald-300 bg-clip-text text-transparent">
+              LOGIC<span class="text-cyan-400">GATE</span>
+            </div>
+            <div class="text-[10px] uppercase tracking-[0.2em] text-slate-400 font-medium -mt-0.5">Smart Science Portal</div>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Tabs -->
+        <nav class="hidden lg:flex items-center gap-1 bg-slate-900/70 p-1 rounded-xl border border-slate-800/80" id="desktop-nav">
+          <button data-tab="results" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+            <i data-lucide="award" class="w-4 h-4"></i> Result
+          </button>
+          <button data-tab="materials" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+            <i data-lucide="book-open" class="w-4 h-4"></i> Study Materials
+          </button>
+          <button data-tab="recorded" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+            <i data-lucide="play-square" class="w-4 h-4"></i> Classes
+          </button>
+          <button data-tab="enrollment" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+            <i data-lucide="user-plus" class="w-4 h-4"></i> Enrollment
+          </button>
+        </nav>
+
+        <!-- Right Actions: Quick ID Search + Admin Toggle -->
+        <div class="flex items-center gap-2.5">
+          <form onsubmit="handleQuickSearch(event)" class="hidden sm:flex items-center relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none"></i>
+            <input id="header-id-input" type="text" placeholder="Student ID (e.g. LG-2601)"
+              class="w-44 xl:w-56 pl-9 pr-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/70 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 transition-all uppercase">
+          </form>
+
+          <button onclick="openAdminModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-300 text-xs font-semibold transition-all">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Admin Quick Add</span>
+          </button>
+
+          <!-- Mobile menu button -->
+          <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white">
+            <i data-lucide="menu" class="w-5 h-5" id="mobile-menu-icon"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Quick Tab Bar (always visible on mobile/tablet) -->
+      <div class="flex lg:hidden items-center gap-1.5 pb-3 pt-1 overflow-x-auto no-print">
+        <button data-tab="results" onclick="switchTab('results')" class="mobile-tab-btn flex-1 min-w-[96px] py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
+          <i data-lucide="award" class="w-3.5 h-3.5"></i> Result
+        </button>
+        <button data-tab="materials" onclick="switchTab('materials')" class="mobile-tab-btn flex-1 min-w-[116px] py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Materials
+        </button>
+        <button data-tab="recorded" onclick="switchTab('recorded')" class="mobile-tab-btn flex-1 min-w-[96px] py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
+          <i data-lucide="play-square" class="w-3.5 h-3.5"></i> Classes
+        </button>
+        <button data-tab="enrollment" onclick="switchTab('enrollment')" class="mobile-tab-btn flex-1 min-w-[108px] py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
+          <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Enrollment
+        </button>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-nav" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-800/80 flex flex-col gap-1.5">
+        <form onsubmit="handleQuickSearch(event)" class="flex sm:hidden items-center relative mb-2">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none"></i>
+          <input id="mobile-id-input" type="text" placeholder="Enter Student ID (e.g. LG-2601)"
+            class="w-full pl-9 pr-20 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white uppercase">
+          <button type="submit" class="absolute right-1.5 px-3 py-1.5 bg-cyan-500 text-slate-950 font-semibold text-xs rounded-lg">Find</button>
+        </form>
+        <button data-tab="results" onclick="switchTab('results'); toggleMobileMenu();" class="mobile-nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70">
+          <i data-lucide="award" class="w-4 h-4"></i> Result
+        </button>
+        <button data-tab="materials" onclick="switchTab('materials'); toggleMobileMenu();" class="mobile-nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70">
+          <i data-lucide="book-open" class="w-4 h-4"></i> Study Materials
+        </button>
+        <button data-tab="recorded" onclick="switchTab('recorded'); toggleMobileMenu();" class="mobile-nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70">
+          <i data-lucide="play-square" class="w-4 h-4"></i> Classes
+        </button>
+        <button data-tab="enrollment" onclick="switchTab('enrollment'); toggleMobileMenu();" class="mobile-nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70">
+          <i data-lucide="user-plus" class="w-4 h-4"></i> Enrollment
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: RESULT LOOKUP ==================== -->
+    <section id="tab-results" class="tab-section space-y-6">
+      <div class="glass rounded-2xl p-6 sm:p-8 border border-cyan-500/20 relative overflow-hidden">
+        <div class="absolute -right-20 -top-20 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2.5">
+              <i data-lucide="award" class="w-7 h-7 text-cyan-400"></i> LOGICGATE Student Portal
+            </h1>
+            <p class="text-slate-400 text-sm mt-1.5 max-w-xl">
+              Instant Results, Organized Notes &amp; Recorded Classes — enter your Student ID to view subject-wise CQ, MCQ &amp; Practical marks.
+            </p>
+          </div>
+          <form onsubmit="handleResultPageSearch(event)" class="flex items-center gap-2 w-full md:w-auto">
+            <div class="relative flex-1 md:w-64">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+              <input id="result-id-input" type="text" placeholder="e.g. LG-2601"
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950/80 border border-slate-700 text-white text-sm uppercase tracking-wider focus:outline-none focus:border-cyan-400">
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition-all whitespace-nowrap shadow-lg shadow-cyan-500/20">
+              Search
+            </button>
+          </form>
+        </div>
+
+        <div class="relative z-10 mt-5 pt-4 border-t border-slate-800/80 flex flex-wrap items-center gap-2">
+          <span class="text-xs text-slate-400">Enter a published Student ID above to check results. Admins can add records via <strong class="text-slate-200">Admin Quick Add</strong>.</span>
+          <div id="results-demo-chips" class="hidden"></div>
+        </div>
+      </div>
+
+      <!-- Result Card Output Container -->
+      <div id="result-display-area"></div>
+    </section>
+
+    <!-- ==================== TAB 2: STUDY MATERIALS HUB ==================== -->
+    <section id="tab-materials" class="tab-section hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-white flex items-center gap-2.5">
+            <i data-lucide="book-open" class="w-6 h-6 text-emerald-400"></i> Study Materials
+          </h2>
+          <p class="text-slate-400 text-sm mt-1">Filter curated lecture notes, formula cards, PDF sheets, and model tests—or upload your own file below.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+          <div class="relative flex-1 md:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+            <input id="material-search" type="text" oninput="renderMaterials()" placeholder="Search topic, chapter, title..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-400">
+          </div>
+          <button type="button" onclick="toggleInlineUploadPanel()"
+            class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:opacity-95 text-slate-950 font-bold text-sm flex items-center gap-2 transition-all shadow-lg shadow-emerald-500/20 whitespace-nowrap">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i> + Add File
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Upload / Add Study Material Panel -->
+      <div id="inline-upload-panel" class="hidden glass-strong rounded-2xl p-5 sm:p-6 border border-emerald-500/30 shadow-xl">
+        <div class="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800/80">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+              <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-white text-base">Add Study Material / Upload File</h3>
+              <p class="text-xs text-slate-400">Upload a PDF, DOC, PPT, or image directly—or paste a Google Drive / external link.</p>
+            </div>
+          </div>
+          <button type="button" onclick="toggleInlineUploadPanel()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <form id="inline-material-form" onsubmit="handleInlineAddMaterial(event)" class="grid lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 space-y-3.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Material Title *</label>
+              <input name="title" required placeholder="e.g. Vector Lecture Sheet — Part 01" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-400">
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Subject</label>
+                <select name="subject" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-400">
+                  <option>Physics</option>
+                  <option>Chemistry</option>
+                  <option>Higher Math</option>
+                  <option>Biology</option>
+                  <option>ICT</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Type</label>
+                <select name="type" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-400">
+                  <option>Notes</option>
+                  <option>PDF Sheet</option>
+                  <option>Formula Card</option>
+                  <option>Model Test</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Chapter / Short Description *</label>
+              <input name="chapter" required placeholder="e.g. Ch 2: Vectors & Dot/Cross Product Shortcuts" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-400">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">External URL / Google Drive Link (Optional)</label>
+              <input name="link" type="url" placeholder="https://drive.google.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-400">
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+            <label id="inline-dropzone" for="inline-file-input"
+              ondragover="handleDragOver(event, 'inline-dropzone')"
+              ondragleave="handleDragLeave(event, 'inline-dropzone')"
+              ondrop="handleFileDrop(event, 'inline-file-input', 'inline-file-info', 'inline-dropzone')"
+              class="flex-1 min-h-[150px] rounded-2xl border-2 border-dashed border-slate-700 hover:border-emerald-400/70 bg-slate-950/60 p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all">
+              <div class="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-2.5">
+                <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+              </div>
+              <p class="text-sm font-semibold text-white">Click to upload or drag &amp; drop</p>
+              <p class="text-[11px] text-slate-400 mt-1">PDF, DOC, DOCX, PPT, PNG, JPG, TXT</p>
+              <div id="inline-file-info" class="hidden mt-3 px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-mono max-w-full truncate"></div>
+              <input id="inline-file-input" name="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.txt"
+                onchange="updateFileInfo(this, 'inline-file-info')" class="hidden">
+            </label>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:opacity-95 text-slate-950 font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i> Publish to Study Materials
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filters -->
+      <div class="glass rounded-2xl p-4 flex flex-col lg:flex-row gap-4 justify-between items-start lg:items-center">
+        <div class="flex flex-wrap items-center gap-1.5" id="subject-filter-chips"></div>
+        <div class="flex flex-wrap items-center gap-1.5" id="type-filter-chips"></div>
+      </div>
+
+      <!-- Materials Grid -->
+      <div id="materials-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== TAB 3: RECORDED CLASSES ONLY ==================== -->
+    <section id="tab-recorded" class="tab-section hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-white flex items-center gap-2.5">
+            <i data-lucide="play-square" class="w-6 h-6 text-indigo-400"></i> Recorded Classes
+          </h2>
+          <p class="text-slate-400 text-sm mt-1">Re-watch any chapter lecture anytime with topic tags, instructor info, and duration.</p>
+        </div>
+        <div class="relative w-full md:w-72">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+          <input id="recorded-search" type="text" oninput="renderRecordedClasses()" placeholder="Search lecture, teacher, tag..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-400">
+        </div>
+      </div>
+
+      <!-- Subject Filter Chips -->
+      <div class="glass rounded-2xl p-4 flex flex-wrap items-center gap-1.5" id="recorded-filter-chips"></div>
+
+      <!-- Recorded Lectures Grid -->
+      <div id="recorded-classes-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== TAB 4: ENROLLMENT & MANAGEMENT ==================== -->
+    <section id="tab-enrollment" class="tab-section hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-white flex items-center gap-2.5">
+            <i data-lucide="user-plus" class="w-6 h-6 text-cyan-400"></i> Student Enrollment
+          </h2>
+          <p class="text-slate-400 text-sm mt-1">Apply for LOGICGATE science batches and manage incoming student enrollments.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="enrollment-count-badge" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300">0 Applications</span>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- New Student Enrollment Form -->
+        <div class="lg:col-span-5 glass-strong rounded-2xl p-6 border border-cyan-500/25">
+          <h3 class="font-display text-lg font-bold text-white flex items-center gap-2 mb-1">
+            <i data-lucide="clipboard-edit" class="w-5 h-5 text-cyan-400"></i> Apply for Enrollment
+          </h3>
+          <p class="text-xs text-slate-400 mb-4">Fill out the form below to request a Student ID.</p>
+
+          <form id="enrollment-form" onsubmit="handleEnrollmentSubmit(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Student Full Name *</label>
+              <input name="name" required placeholder="e.g. Nabila Islam" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400">
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Phone / WhatsApp *</label>
+                <input name="phone" required placeholder="017XXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Batch / Group</label>
+                <select name="batch" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400">
+                  <option value="HSC Science">HSC Science</option>
+                  <option value="SSC Science">SSC Science</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-300 mb-1">School / College</label>
+                <input name="institution" placeholder="e.g. Notre Dame College" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Guardian Phone</label>
+                <input name="guardian" placeholder="018XXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400">
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Notes (Optional)</label>
+              <input name="notes" placeholder="Preferred subjects or timing..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400">
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:opacity-95 text-slate-950 font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20">
+              <i data-lucide="send" class="w-4 h-4"></i> Submit Enrollment
+            </button>
+          </form>
+        </div>
+
+        <!-- Enrollment Management Queue -->
+        <div class="lg:col-span-7 glass rounded-2xl p-6 border border-slate-800 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+            <div>
+              <h3 class="font-display text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="users" class="w-5 h-5 text-indigo-400"></i> Enrollment Management
+              </h3>
+              <p class="text-xs text-slate-400">Unlock Admin Quick Add to approve, reject, or delete applications.</p>
+            </div>
+            <div class="flex items-center gap-1.5" id="enrollment-filter-chips"></div>
+          </div>
+
+          <div id="enrollment-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 mt-12 py-6 glass">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-white tracking-wider">LOGIC<span class="text-cyan-400">GATE</span></span>
+        <span>•</span>
+        <span>Smart Science Education Platform, Bangladesh</span>
+      </div>
+      <div>Built with modern web tech • Demo data runs in-memory</div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Resource / Recorded Video Preview Modal -->
+  <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-strong rounded-2xl max-w-lg w-full p-6 border border-cyan-500/30 shadow-2xl relative">
+      <button onclick="closePreviewModal()" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div id="preview-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Teacher / Admin Quick Add Modal -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-strong rounded-2xl max-w-xl w-full p-6 border border-indigo-500/30 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeAdminModal()" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div class="mb-5">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-[11px] font-semibold mb-2">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Password Protected • Demo Mode
+        </div>
+        <h3 class="font-display text-xl font-bold text-white">Teacher / Admin Quick Add</h3>
+        <p class="text-xs text-slate-400 mt-0.5">Add a new student result, study material, or recorded class directly into the portal.</p>
+      </div>
+
+      <!-- Admin Password Lock Screen -->
+      <div id="admin-lock-screen" class="space-y-4">
+        <form onsubmit="verifyAdminPassword(event)" class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3.5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
+              <i data-lucide="lock" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h4 class="font-display font-bold text-white text-sm">Admin Password Required</h4>
+              <p class="text-[11px] text-slate-400">Enter the password to unlock Quick Add controls.</p>
+            </div>
+          </div>
+          <div class="relative">
+            <input id="admin-password-input" type="password" required placeholder="Enter admin password..."
+              class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-400">
+            <button type="button" onclick="toggleAdminPasswordVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-white" title="Show/Hide Password">
+              <i data-lucide="eye" class="w-4 h-4" id="admin-pass-eye"></i>
+            </button>
+          </div>
+          <p id="admin-pass-error" class="hidden text-xs text-rose-400 font-medium"></p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm hover:opacity-95 transition-all flex items-center justify-center gap-2">
+            <i data-lucide="unlock" class="w-4 h-4"></i> Unlock Admin Panel
+          </button>
+          <p class="text-[11px] text-slate-500 text-center">Authorized Admin Access Only</p>
+        </form>
+      </div>
+
+      <!-- Unlocked Admin Content -->
+      <div id="admin-panel-content" class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+          <span class="text-[11px] font-semibold text-emerald-300 flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Admin Unlocked • Saved to PC
+          </span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportBackupJson()" class="text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 flex items-center gap-1 transition-colors" title="Download backup JSON to PC">
+              <i data-lucide="download" class="w-3 h-3"></i> Backup
+            </button>
+            <label class="text-[11px] font-semibold text-indigo-300 hover:text-indigo-200 flex items-center gap-1 transition-colors cursor-pointer" title="Import JSON backup from PC">
+              <i data-lucide="upload" class="w-3 h-3"></i> Restore
+              <input type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden">
+            </label>
+            <button type="button" onclick="clearSavedPortalData()" class="text-[11px] font-semibold text-amber-300 hover:text-rose-300 flex items-center gap-1 transition-colors" title="Clear localStorage data">
+              <i data-lucide="trash-2" class="w-3 h-3"></i> Reset
+            </button>
+            <button type="button" onclick="lockAdminPanel()" class="text-[11px] font-semibold text-slate-300 hover:text-rose-300 flex items-center gap-1 transition-colors">
+              <i data-lucide="lock" class="w-3 h-3"></i> Lock
+            </button>
+          </div>
+        </div>
+
+      <!-- Admin Modal Tabs -->
+      <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-900 rounded-xl border border-slate-800 mb-5">
+        <button id="admin-tab-student" onclick="switchAdminTab('student')" class="py-2 rounded-lg text-xs font-semibold bg-indigo-500 text-white transition-all">
+          + Student Result
+        </button>
+        <button id="admin-tab-material" onclick="switchAdminTab('material')" class="py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all">
+          + Study Material
+        </button>
+        <button id="admin-tab-recorded" onclick="switchAdminTab('recorded')" class="py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all">
+          + Recorded Class
+        </button>
+      </div>
+
+      <!-- Form 1: Add Student -->
+      <form id="admin-student-form" onsubmit="handleAddStudent(event)" class="space-y-3.5">
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Student ID *</label>
+            <input name="id" required placeholder="e.g. LG-2604" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm uppercase">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Student Name *</label>
+            <input name="name" required placeholder="e.g. Farhana Yasmin" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm">
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Class / Group</label>
+            <select name="batch" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm">
+              <option value="HSC Science">HSC Science</option>
+              <option value="SSC Science">SSC Science</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Merit Rank</label>
+            <input name="merit" type="number" value="12" min="1" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm">
+          </div>
+        </div>
+        <div class="space-y-2 pt-1">
+          <div class="grid grid-cols-12 gap-1.5 text-[10px] uppercase tracking-wider text-slate-400 font-semibold px-1">
+            <div class="col-span-3">Subject</div>
+            <div class="col-span-3 text-center">CQ</div>
+            <div class="col-span-3 text-center">MCQ</div>
+            <div class="col-span-3 text-center">Prac</div>
+          </div>
+          <div class="grid grid-cols-12 gap-1.5 items-center">
+            <span class="col-span-3 text-xs font-medium text-slate-200">Physics</span>
+            <input name="phy_cq" type="number" min="0" max="75" value="45" required placeholder="CQ" class="col-span-3 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs text-center">
+            <input name="phy_mcq" type="number" min="0" max="25" value="22" required placeholder="MCQ" class="col-span-3 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs text-center">
+            <input name="phy_prac" type="number" min="0" max="25" value="21" required placeholder="Prac" class="col-span-3 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs text-center">
+          </div>
+          <div class="grid grid-cols-12 gap-1.5 items-center">
+            <span class="col-span-3 text-xs font-medium text-slate-200">Chemistry</span>
+            <input name="chem_cq" type="number" min="0" max="75" value="42" required placeholder="CQ" class="col-span-3 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs text-center">
+            <input name="chem_mcq" type="number" min="0" max="25" value="21" required placeholder="MCQ" class="col-span-3 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs text-center">
+            <input name="chem_prac" type="number" min="0" max="25" value="21" required placeholder="Prac" class="col-span-3 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs text-center">
+          </div>
+          <div class="grid grid-cols-12 gap-1.5 items-center">
+            <span class="col-span-3 text-xs font-medium text-slate-200">H. Math</span>
+            <input name="math_cq" type="number" min="0" max="75" value="48" required placeholder="CQ" class="col-span-3 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs text-center">
+            <input name="math_mcq" type="number" min="0" max="25" value="23" required placeholder="MCQ" class="col-span-3 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs text-center">
+            <input name="math_prac" type="number" min="0" max="25" value="21" required placeholder="Prac" class="col-span-3 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs text-center">
+          </div>
+          <div class="grid grid-cols-12 gap-1.5 items-center">
+            <span class="col-span-3 text-xs font-medium text-slate-200">ICT</span>
+            <input name="ict_cq" type="number" min="0" max="75" value="44" required placeholder="CQ" class="col-span-3 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs text-center">
+            <input name="ict_mcq" type="number" min="0" max="25" value="23" required placeholder="MCQ" class="col-span-3 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs text-center">
+            <input name="ict_prac" type="number" min="0" max="25" value="23" required placeholder="Prac" class="col-span-3 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs text-center">
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm hover:opacity-95 transition-all mt-2">
+          Save & Publish Result
+        </button>
+      </form>
+
+      <!-- Form 2: Add Study Material -->
+      <form id="admin-material-form" onsubmit="handleAddMaterial(event)" class="space-y-3.5 hidden">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Resource Title *</label>
+          <input name="title" required placeholder="e.g. Organic Chemistry Quick Reactions Map" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm">
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Subject</label>
+            <select name="subject" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm">
+              <option>Physics</option>
+              <option>Chemistry</option>
+              <option>Higher Math</option>
+              <option>Biology</option>
+              <option>ICT</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Resource Type</label>
+            <select name="type" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm">
+              <option>Notes</option>
+              <option>PDF Sheet</option>
+              <option>Formula Card</option>
+              <option>Model Test</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Chapter / Topic *</label>
+          <input name="chapter" required placeholder="e.g. Chapter 2 — Organic Chemistry" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm">
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Upload File (Optional)</label>
+          <input id="admin-file-input" name="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.txt"
+            onchange="updateFileInfo(this, 'admin-file-info')"
+            class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-500/20 file:text-emerald-300 hover:file:bg-emerald-500/30 bg-slate-950 border border-slate-700 rounded-lg p-1.5">
+          <div id="admin-file-info" class="hidden mt-1.5 text-[11px] text-emerald-300 font-mono"></div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">External URL / Google Drive Link (Optional)</label>
+          <input name="link" type="url" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm">
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-bold text-sm hover:opacity-95 transition-all mt-2">
+          Publish Study Material
+        </button>
+      </form>
+
+      <!-- Form 3: Add Recorded Class -->
+      <form id="admin-recorded-form" onsubmit="handleAddRecorded(event)" class="space-y-3.5 hidden">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Lecture Title *</label>
+          <input name="title" required placeholder="e.g. Vectors & Relative Velocity Full Lecture" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm">
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Subject</label>
+            <select name="subject" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm">
+              <option>Physics</option>
+              <option>Chemistry</option>
+              <option>Higher Math</option>
+              <option>ICT</option>
+              <option>Biology</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Duration *</label>
+            <input name="duration" required value="55:20" placeholder="e.g. 01:15:00" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm">
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Instructor *</label>
+            <input name="teacher" required placeholder="e.g. Tanvir Ahmed" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Tags (comma separated)</label>
+            <input name="tags" placeholder="e.g. HSC, Board CQ, One-Shot" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm">
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Video Link (optional)</label>
+          <input name="link" type="url" placeholder="https://youtube.com/watch?v=..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm">
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold text-sm hover:opacity-95 transition-all mt-2">
+          Publish Recorded Class
+        </button>
+      </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    // ==================== PERSISTENT LOCAL STORAGE DATABASE ====================
+    const STORAGE_KEY = 'LOGICGATE_PORTAL_DATA_V1';
+
+    function loadPortalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { students: [], materials: [], recordedClasses: [], enrollments: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          students: Array.isArray(parsed.students) ? parsed.students : [],
+          materials: Array.isArray(parsed.materials) ? parsed.materials : [],
+          recordedClasses: Array.isArray(parsed.recordedClasses) ? parsed.recordedClasses : [],
+          enrollments: Array.isArray(parsed.enrollments) ? parsed.enrollments : []
+        };
+      } catch (err) {
+        console.error('Failed to read saved portal data:', err);
+        return { students: [], materials: [], recordedClasses: [], enrollments: [] };
+      }
+    }
+
+    function savePortalData() {
+      try {
+        const payload = {
+          students,
+          materials: materials.map(({ fileUrl, ...rest }) => rest),
+          recordedClasses,
+          enrollments
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.error('Failed to save portal data to PC storage:', err);
+        showToast('Storage full! Try removing large uploaded files.', 'error');
+      }
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function exportBackupJson() {
+      try {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          students,
+          materials,
+          recordedClasses,
+          enrollments
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `logicgate-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Backup JSON downloaded to your PC!');
+      } catch (err) {
+        showToast('Could not export backup file.', 'error');
+      }
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          students = Array.isArray(parsed.students) ? parsed.students : [];
+          materials = Array.isArray(parsed.materials) ? parsed.materials : [];
+          recordedClasses = Array.isArray(parsed.recordedClasses) ? parsed.recordedClasses : [];
+          enrollments = Array.isArray(parsed.enrollments) ? parsed.enrollments : [];
+          savePortalData();
+          renderDemoChips();
+          renderMaterials();
+          renderRecordedClasses();
+          renderEnrollments();
+          renderResultCard(activeStudentId);
+          showToast('Backup restored to your PC browser!');
+        } catch (err) {
+          showToast('Invalid JSON backup file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function clearSavedPortalData() {
+      students = [];
+      materials = [];
+      recordedClasses = [];
+      enrollments = [];
+      activeStudentId = '';
+      localStorage.removeItem(STORAGE_KEY);
+      renderDemoChips();
+      renderMaterials();
+      renderRecordedClasses();
+      renderEnrollments();
+      renderResultCard('');
+      showToast('All saved PC portal data cleared.');
+    }
+
+    const initialData = loadPortalData();
+    let students = initialData.students;
+    let materials = initialData.materials;
+    let recordedClasses = initialData.recordedClasses;
+    let enrollments = initialData.enrollments;
+
+    // Filter state
+    let currentTab = 'results';
+    let selectedSubject = 'All';
+    let selectedType = 'All';
+    let selectedRecordedSubject = 'All';
+    let selectedEnrollmentStatus = 'All';
+    let activeStudentId = '';
+
+    // ==================== HELPER FUNCTIONS ====================
+    function formatFileSize(bytes) {
+      if (!bytes || bytes === 0) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+      return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+    }
+
+    function toggleInlineUploadPanel() {
+      const panel = document.getElementById('inline-upload-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      lucide.createIcons();
+    }
+
+    function updateFileInfo(input, infoId) {
+      const info = document.getElementById(infoId);
+      if (!info) return;
+      const file = input.files && input.files[0];
+      if (file) {
+        info.textContent = `${file.name} (${formatFileSize(file.size)})`;
+        info.classList.remove('hidden');
+      } else {
+        info.textContent = '';
+        info.classList.add('hidden');
+      }
+    }
+
+    function handleDragOver(e, zoneId) {
+      e.preventDefault();
+      const zone = document.getElementById(zoneId);
+      if (zone) zone.classList.add('border-emerald-400', 'bg-emerald-500/10');
+    }
+
+    function handleDragLeave(e, zoneId) {
+      e.preventDefault();
+      const zone = document.getElementById(zoneId);
+      if (zone) zone.classList.remove('border-emerald-400', 'bg-emerald-500/10');
+    }
+
+    function handleFileDrop(e, inputId, infoId, zoneId) {
+      e.preventDefault();
+      handleDragLeave(e, zoneId);
+      const input = document.getElementById(inputId);
+      if (input && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        input.files = e.dataTransfer.files;
+        updateFileInfo(input, infoId);
+      }
+    }
+
+    function downloadMaterial(id) {
+      const m = materials.find(x => x.id === id);
+      if (!m) return;
+      const href = m.fileUrl || m.fileDataUrl;
+      if (href) {
+        const a = document.createElement('a');
+        a.href = href;
+        a.download = m.fileName || `${m.title}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`Downloading ${m.fileName || m.title}...`);
+      } else if (m.externalUrl) {
+        window.open(m.externalUrl, '_blank', 'noopener,noreferrer');
+        showToast(`Opening external link for ${m.title}...`);
+      } else {
+        showToast(`Downloading ${m.title} (${m.size})...`);
+      }
+    }
+
+    function calculateGrade(total) {
+      if (total >= 80) return { grade: 'A+', gpa: 5.00, color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30' };
+      if (total >= 70) return { grade: 'A', gpa: 4.00, color: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30' };
+      if (total >= 60) return { grade: 'A-', gpa: 3.50, color: 'text-sky-400 bg-sky-500/10 border-sky-500/30' };
+      if (total >= 50) return { grade: 'B', gpa: 3.00, color: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/30' };
+      if (total >= 40) return { grade: 'C', gpa: 2.00, color: 'text-amber-400 bg-amber-500/10 border-amber-500/30' };
+      if (total >= 33) return { grade: 'D', gpa: 1.00, color: 'text-orange-400 bg-orange-500/10 border-orange-500/30' };
+      return { grade: 'F', gpa: 0.00, color: 'text-rose-400 bg-rose-500/10 border-rose-500/30' };
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200'
+        : type === 'error'
+          ? 'bg-rose-950/95 border-rose-500/40 text-rose-200'
+          : 'bg-cyan-950/95 border-cyan-500/40 text-cyan-200';
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all ${colors}`;
+      toast.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      // Update Desktop Nav active styling
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shadow-sm';
+        } else {
+          btn.className = 'nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent';
+        }
+      });
+
+      // Update Mobile Quick Tab Bar active styling
+      document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'mobile-tab-btn flex-1 min-w-[96px] py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all whitespace-nowrap bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shadow-sm';
+        } else {
+          btn.className = 'mobile-tab-btn flex-1 min-w-[96px] py-2 px-3 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 transition-all whitespace-nowrap bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800';
+        }
+      });
+
+      if (tabName === 'results') renderResultCard(activeStudentId);
+      if (tabName === 'materials') renderMaterials();
+      if (tabName === 'recorded') renderRecordedClasses();
+      if (tabName === 'enrollment') renderEnrollments();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function toggleMobileMenu() {
+      const nav = document.getElementById('mobile-nav');
+      nav.classList.toggle('hidden');
+    }
+
+    // ==================== SEARCH HANDLERS ====================
+    function lookupStudent(idValue) {
+      const cleaned = (idValue || '').trim().toUpperCase();
+      if (!cleaned) {
+        showToast('Please enter a Student ID (e.g. LG-2601)', 'error');
+        return;
+      }
+      activeStudentId = cleaned;
+      document.getElementById('result-id-input').value = cleaned;
+      switchTab('results');
+      renderResultCard(cleaned);
+    }
+
+    function handleQuickSearch(e) {
+      e.preventDefault();
+      const val = document.getElementById('header-id-input').value || document.getElementById('mobile-id-input').value;
+      lookupStudent(val);
+    }
+
+    function handleResultPageSearch(e) {
+      e.preventDefault();
+      lookupStudent(document.getElementById('result-id-input').value);
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderDemoChips() {
+      const chipsEl = document.getElementById('results-demo-chips');
+      if (!chipsEl) return;
+      if (students.length === 0) {
+        chipsEl.innerHTML = '';
+        chipsEl.classList.add('hidden');
+        return;
+      }
+      const html = students.map(s => `
+        <button type="button" onclick="lookupStudent('${s.id}')"
+          class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-cyan-500/20 border border-slate-700 hover:border-cyan-500/40 text-xs font-mono font-semibold text-cyan-300 transition-all">
+          ${s.id}
+        </button>
+      `).join('');
+      chipsEl.innerHTML = html;
+      chipsEl.classList.remove('hidden');
+    }
+
+    function renderResultCard(id) {
+      const container = document.getElementById('result-display-area');
+      const cleanedId = (id || '').trim().toUpperCase();
+
+      if (!cleanedId) {
+        container.innerHTML = `
+          <div class="glass rounded-2xl p-10 text-center border border-slate-800">
+            <div class="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="search" class="w-7 h-7 text-cyan-400"></i>
+            </div>
+            <h3 class="font-display text-xl font-bold text-white">No Result Displayed</h3>
+            <p class="text-sm text-slate-400 mt-1.5">Search for a Student ID above to view a result, or publish a student record from <span class="text-indigo-300 font-semibold">Admin Quick Add</span>.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const student = students.find(s => s.id.toUpperCase() === cleanedId);
+
+      if (!student) {
+        container.innerHTML = `
+          <div class="glass rounded-2xl p-10 text-center border border-rose-500/20">
+            <div class="w-14 h-14 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="user-x" class="w-7 h-7 text-rose-400"></i>
+            </div>
+            <h3 class="font-display text-xl font-bold text-white">No Record Found for "${cleanedId}"</h3>
+            <p class="text-sm text-slate-400 mt-1.5">No student result is published under this ID yet. Please verify the ID or add it via <span class="text-indigo-300 font-semibold">Admin Quick Add</span>.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      let totalMarks = 0;
+      const maxMarks = student.subjects.length * 100;
+      let totalGpa = 0;
+      let hasFailed = false;
+
+      const rowsHtml = student.subjects.map(sub => {
+        const sum = sub.cq + sub.mcq + sub.prac;
+        totalMarks += sum;
+        const g = calculateGrade(sum);
+        if (g.grade === 'F') hasFailed = true;
+        totalGpa += g.gpa;
+
+        return `
+          <tr class="border-b border-slate-800/70 hover:bg-slate-800/30 transition-colors">
+            <td class="py-3.5 px-4 font-medium text-white text-sm">${sub.name}</td>
+            <td class="py-3.5 px-3 text-center text-slate-300 text-sm">${sub.cq}</td>
+            <td class="py-3.5 px-3 text-center text-slate-300 text-sm">${sub.mcq}</td>
+            <td class="py-3.5 px-3 text-center text-slate-300 text-sm">${sub.prac}</td>
+            <td class="py-3.5 px-4 text-center font-bold text-white text-sm">${sum}</td>
+            <td class="py-3.5 px-4 text-center">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border ${g.color}">${g.grade}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const avgGpa = hasFailed ? '0.00' : (totalGpa / student.subjects.length).toFixed(2);
+      const percentage = ((totalMarks / maxMarks) * 100).toFixed(1);
+
+      const barsHtml = student.subjects.map(sub => {
+        const sum = sub.cq + sub.mcq + sub.prac;
+        const barColor = sum >= 80 ? 'from-emerald-400 to-cyan-400' : sum >= 60 ? 'from-cyan-400 to-indigo-400' : 'from-amber-400 to-rose-400';
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300 font-medium">${sub.name}</span>
+              <span class="font-bold text-white">${sum}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r ${barColor}" style="width: ${sum}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div id="printable-result" class="glass-strong rounded-3xl border border-cyan-500/25 overflow-hidden shadow-2xl">
+          <!-- Card Top Header -->
+          <div class="bg-gradient-to-r from-slate-900 via-cyan-950/50 to-indigo-950/50 p-6 sm:p-8 border-b border-slate-800/90 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-500 flex items-center justify-center text-white font-display font-extrabold text-xl shadow-lg shadow-cyan-500/20 shrink-0">
+                ${student.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-display text-2xl font-extrabold text-white">${student.name}</h3>
+                  <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-xs font-bold">${student.id}</span>
+                </div>
+                <p class="text-sm text-slate-300 mt-0.5">${student.batch}</p>
+                <p class="text-xs text-slate-400 mt-0.5">${student.exam}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">GPA / Status</div>
+                <div class="font-display text-3xl font-extrabold ${hasFailed ? 'text-rose-400' : 'text-emerald-400'}">${avgGpa}</div>
+              </div>
+              <div class="no-print flex flex-wrap items-center gap-2">
+                <button onclick="window.print()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+                  <i data-lucide="printer" class="w-4 h-4 text-cyan-400"></i> Save PDF
+                </button>
+                <button onclick="exportResultSpreadsheet('${student.id}')" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center gap-1.5 transition-all">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Spreadsheet
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderFilterChips() {
+      const subjects = ['All', 'Physics', 'Chemistry', 'Higher Math', 'ICT', 'Biology'];
+      const types = ['All', 'Notes', 'PDF Sheet', 'Formula Card', 'Model Test'];
+
+      document.getElementById('subject-filter-chips').innerHTML = subjects.map(sub => `
+        <button onclick="selectedSubject='${sub}'; renderFilterChips(); renderMaterials();"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${selectedSubject === sub ? 'bg-cyan-500 text-slate-950 shadow-sm' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'}">
+          ${sub}
+        </button>
+      `).join('');
+
+      document.getElementById('type-filter-chips').innerHTML = types.map(t => `
+        <button onclick="selectedType='${t}'; renderFilterChips(); renderMaterials();"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${selectedType === t ? 'bg-emerald-500 text-slate-950 shadow-sm' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'}">
+          ${t}
+        </button>
+      `).join('');
+    }
+
+    function renderMaterials() {
+      const q = (document.getElementById('material-search').value || '').toLowerCase();
+      const filtered = materials.filter(m => {
+        const matchSub = selectedSubject === 'All' || m.subject === selectedSubject;
+        const matchType = selectedType === 'All' || m.type === selectedType;
+        const matchQ = !q || m.title.toLowerCase().includes(q) || m.chapter.toLowerCase().includes(q) || m.subject.toLowerCase().includes(q);
+        return matchSub && matchType && matchQ;
+      });
+
+      const grid = document.getElementById('materials-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full glass rounded-2xl p-10 text-center text-slate-400 text-sm">No study materials match your current filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(m => `
+        <div class="glass rounded-2xl p-5 border border-slate-800 hover:border-emerald-500/40 transition-all flex flex-col justify-between group">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">${m.subject}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300">${m.type}</span>
+            </div>
+            <h3 class="font-display font-bold text-white text-base group-hover:text-emerald-300 transition-colors leading-snug">${m.title}</h3>
+            <p class="text-xs text-slate-400 mt-1.5">${m.chapter}</p>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-500 font-medium truncate">${m.size} • ${m.updated}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openMaterialPreview(${m.id})" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition-all">Preview</button>
+              <button onclick="downloadMaterial(${m.id})" class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 transition-all" title="Download / Open">
+                <i data-lucide="download" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function renderRecordedClasses() {
+      const subjects = ['All', 'Physics', 'Chemistry', 'Higher Math', 'ICT', 'Biology'];
+      document.getElementById('recorded-filter-chips').innerHTML = subjects.map(s => `
+        <button onclick="selectedRecordedSubject='${s}'; renderRecordedClasses();"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${selectedRecordedSubject === s ? 'bg-indigo-500 text-white shadow-sm' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'}">
+          ${s}
+        </button>
+      `).join('');
+
+      const q = (document.getElementById('recorded-search').value || '').toLowerCase();
+      const filteredRec = recordedClasses.filter(r => {
+        const matchSub = selectedRecordedSubject === 'All' || r.subject === selectedRecordedSubject;
+        const matchQ = !q ||
+          r.title.toLowerCase().includes(q) ||
+          r.teacher.toLowerCase().includes(q) ||
+          r.subject.toLowerCase().includes(q) ||
+          r.tags.some(t => t.toLowerCase().includes(q));
+        return matchSub && matchQ;
+      });
+
+      const grid = document.getElementById('recorded-classes-grid');
+      if (filteredRec.length === 0) {
+        grid.innerHTML = `<div class="col-span-full glass rounded-2xl p-10 text-center text-slate-400 text-sm">No recorded classes match your current filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filteredRec.map(r => `
+        <div class="glass rounded-2xl overflow-hidden border border-slate-800 hover:border-indigo-500/40 transition-all group flex flex-col">
+          <div class="h-36 bg-gradient-to-br from-slate-900 via-indigo-950/60 to-slate-900 relative flex items-center justify-center border-b border-slate-800">
+            <button onclick="openRecordedPreview('${r.id}')"
+              class="w-12 h-12 rounded-full bg-indigo-500/20 border border-indigo-400/50 flex items-center justify-center text-indigo-300 group-hover:scale-110 group-hover:bg-indigo-500 group-hover:text-white transition-all shadow-lg">
+              <i data-lucide="play" class="w-5 h-5 ml-0.5"></i>
+            </button>
+            <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-slate-950/80 text-[10px] font-mono text-white">${r.duration}</span>
+            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-[10px] font-bold text-cyan-300">${r.subject}</span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <h4 class="font-display font-bold text-white text-sm leading-snug group-hover:text-indigo-300 transition-colors">${r.title}</h4>
+              <p class="text-xs text-slate-400 mt-1">${r.teacher} • ${r.date}</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-800/80">
+              <div class="flex flex-wrap gap-1.5">
+                ${r.tags.map(t => `<span class="text-[10px] px-2 py-0.5 rounded bg-slate-800/80 text-slate-300">#${t}</span>`).join('')}
+              </div>
+              <button onclick="openRecordedPreview('${r.id}')" class="px-3 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-[11px] font-semibold shrink-0 transition-all">
+                Watch
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // ==================== MODALS ====================
+    function openMaterialPreview(id) {
+      const m = materials.find(x => x.id === id);
+      if (!m) return;
+      const href = m.fileUrl || m.fileDataUrl;
+      const openBtnHtml = href
+        ? `<a href="${href}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition-all flex items-center justify-center gap-2"><i data-lucide="external-link" class="w-4 h-4 text-cyan-400"></i> Open File</a>`
+        : m.externalUrl
+          ? `<a href="${m.externalUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition-all flex items-center justify-center gap-2"><i data-lucide="external-link" class="w-4 h-4 text-cyan-400"></i> Open Link</a>`
+          : '';
+      document.getElementById('preview-modal-content').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${m.subject}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300">${m.type}</span>
+          </div>
+          <div>
+            <h3 class="font-display text-xl font-bold text-white leading-snug">${m.title}</h3>
+            <p class="text-xs text-slate-400 mt-1">${m.chapter} • ${m.size} • ${m.updated}</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 text-sm text-slate-300 leading-relaxed">
+            ${m.desc}
+          </div>
+          <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+            ${openBtnHtml}
+            <button onclick="downloadMaterial(${m.id}); closePreviewModal();" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-bold text-sm hover:opacity-95 transition-all flex items-center gap-2">
+              <i data-lucide="download" class="w-4 h-4"></i> Download
+            </button>
+          </div>
+        </div>
+      `;
+      const modal = document.getElementById('preview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function openRecordedPreview(id) {
+      const r = recordedClasses.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('preview-modal-content').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${r.subject}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300">${r.duration}</span>
+          </div>
+          <div>
+            <h3 class="font-display text-xl font-bold text-white leading-snug">${r.title}</h3>
+            <p class="text-xs text-slate-400 mt-1">Instructor: ${r.teacher} • ${r.date}</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${r.tags.map(t => `<span class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">#${t}</span>`).join('')}
+          </div>
+          <div class="flex items-center justify-end gap-2.5 pt-2">
+            <button onclick="closePreviewModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold transition-all">Close</button>
+            <a href="${r.link}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm hover:opacity-95 transition-all flex items-center gap-2">
+              <i data-lucide="play-circle" class="w-4 h-4"></i> Watch Class
+            </a>
+          </div>
+        </div>
+      `;
+      const modal = document.getElementById('preview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closePreviewModal() {
+      const modal = document.getElementById('preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Admin Modal & Password Protection
+    const ADMIN_PASSWORD = '@@shorovbiswasofficial@@';
+    let isAdminUnlocked = false;
+
+    function updateAdminModalState() {
+      const lockScreen = document.getElementById('admin-lock-screen');
+      const panelContent = document.getElementById('admin-panel-content');
+      const err = document.getElementById('admin-pass-error');
+      if (isAdminUnlocked) {
+        lockScreen.classList.add('hidden');
+        panelContent.classList.remove('hidden');
+      } else {
+        lockScreen.classList.remove('hidden');
+        panelContent.classList.add('hidden');
+        if (err) {
+          err.textContent = '';
+          err.classList.add('hidden');
+        }
+      }
+      if (currentTab === 'enrollment') renderEnrollments();
+      lucide.createIcons();
+    }
+
+    function verifyAdminPassword(e) {
+      e.preventDefault();
+      const input = document.getElementById('admin-password-input');
+      const err = document.getElementById('admin-pass-error');
+      if (input.value === ADMIN_PASSWORD) {
+        isAdminUnlocked = true;
+        input.value = '';
+        updateAdminModalState();
+        showToast('Admin panel unlocked!');
+      } else {
+        err.textContent = 'Incorrect password. Please try again.';
+        err.classList.remove('hidden');
+        input.select();
+        showToast('Wrong admin password!', 'error');
+      }
+    }
+
+    function lockAdminPanel() {
+      isAdminUnlocked = false;
+      updateAdminModalState();
+      showToast('Admin panel locked.');
+    }
+
+    function toggleAdminPasswordVisibility() {
+      const input = document.getElementById('admin-password-input');
+      const icon = document.getElementById('admin-pass-eye');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        input.type = 'password';
+        icon.setAttribute('data-lucide', 'eye');
+      }
+      lucide.createIcons();
+    }
+
+    function openAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      if (!modal) return;
+      updateAdminModalState();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchAdminTab(tab) {
+      const tabs = ['student', 'material', 'recorded'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`admin-tab-${t}`);
+        const form = document.getElementById(`admin-${t}-form`);
+        if (btn) {
+          btn.className = t === tab
+            ? 'py-2 rounded-lg text-xs font-semibold bg-indigo-500 text-white transition-all'
+            : 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
+        }
+        if (form) {
+          form.classList.toggle('hidden', t !== tab);
+        }
+      });
+    }
+
+    function exportResultSpreadsheet(studentId) {
+      const student = students.find(s => s.id.toUpperCase() === String(studentId || '').toUpperCase());
+      if (!student) {
+        showToast('No student result found to export.', 'error');
+        return;
+      }
+
+      const escapeCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [
+        ['Student ID', 'Student Name', 'Batch', 'Exam', 'Merit Rank'],
+        [student.id, student.name, student.batch, student.exam, `#${student.merit}`],
+        [],
+        ['Subject', 'CQ', 'MCQ', 'Practical', 'Total', 'Grade', 'GPA']
+      ];
+
+      let totalMarks = 0;
+      let totalGpa = 0;
+      let hasFailed = false;
+
+      student.subjects.forEach(sub => {
+        const cq = Number(sub.cq) || 0;
+        const mcq = Number(sub.mcq) || 0;
+        const prac = Number(sub.prac) || 0;
+        const sum = cq + mcq + prac;
+        const g = calculateGrade(sum);
+        if (g.grade === 'F') hasFailed = true;
+        totalMarks += sum;
+        totalGpa += g.gpa;
+        lines.push([sub.name, cq, mcq, prac, sum, g.grade, g.gpa.toFixed(2)]);
+      });
+
+      const maxMarks = student.subjects.length * 100;
+      const avgGpa = hasFailed ? '0.00' : (totalGpa / student.subjects.length).toFixed(2);
+      const percentage = ((totalMarks / maxMarks) * 100).toFixed(1);
+
+      lines.push([]);
+      lines.push(['Total Marks', `${totalMarks} / ${maxMarks}`, 'Percentage', `${percentage}%`, 'GPA', avgGpa, 'Status', hasFailed ? 'FAILED' : 'PASSED']);
+
+      const csvContent = '\uFEFF' + lines.map(row => row.map(escapeCsv).join(',')).join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${student.id}-result.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Spreadsheet exported for ${student.id}!`);
+    }
+
+    function handleAddStudent(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const id = fd.get('id').trim().toUpperCase();
+      const makeSub = (name, cqVal, mcqVal, pracVal) => {
+        const cq = Math.max(0, Number(cqVal) || 0);
+        const mcq = Math.max(0, Number(mcqVal) || 0);
+        const prac = Math.max(0, Number(pracVal) || 0);
+        const score = cq + mcq + prac;
+        const g = calculateGrade(score);
+        return { name, cq, mcq, prac, grade: g.grade, gpa: g.gpa };
+      };
+
+      const existingIdx = students.findIndex(s => s.id.toUpperCase() === id);
+      const newStudent = {
+        id,
+        name: fd.get('name').trim(),
+        batch: fd.get('batch'),
+        exam: 'Monthly Model Test — December 2026',
+        merit: Number(fd.get('merit')) || 1,
+        subjects: [
+          makeSub('Physics', fd.get('phy_cq'), fd.get('phy_mcq'), fd.get('phy_prac')),
+          makeSub('Chemistry', fd.get('chem_cq'), fd.get('chem_mcq'), fd.get('chem_prac')),
+          makeSub('Higher Math', fd.get('math_cq'), fd.get('math_mcq'), fd.get('math_prac')),
+          makeSub('ICT', fd.get('ict_cq'), fd.get('ict_mcq'), fd.get('ict_prac'))
+        ]
+      };
+
+      if (existingIdx >= 0) {
+        students[existingIdx] = newStudent;
+      } else {
+        students.unshift(newStudent);
+      }
+
+      savePortalData();
+      e.target.reset();
+      closeAdminModal();
+      renderDemoChips();
+      lookupStudent(id);
+      showToast(`Student result for ${id} saved & published!`);
+    }
+
+    async function addMaterialFromForm(form, fileInputId, infoId) {
+      const fd = new FormData(form);
+      const fileInput = document.getElementById(fileInputId);
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      const externalUrl = (fd.get('link') || '').trim();
+      const fileUrl = file ? URL.createObjectURL(file) : '';
+      const size = file ? formatFileSize(file.size) : (externalUrl ? 'External Link' : '2.5 MB');
+      let fileDataUrl = '';
+
+      if (file && file.size <= 2 * 1024 * 1024) {
+        try {
+          fileDataUrl = await readFileAsDataUrl(file);
+        } catch (err) {
+          console.warn('Could not encode file for localStorage:', err);
+        }
+      }
+
+      materials.unshift({
+        id: Date.now(),
+        title: fd.get('title').trim(),
+        subject: fd.get('subject'),
+        type: fd.get('type'),
+        chapter: fd.get('chapter').trim(),
+        size,
+        updated: 'Just now',
+        fileName: file ? file.name : '',
+        fileUrl,
+        fileDataUrl,
+        externalUrl,
+        desc: file
+          ? `Uploaded file: ${file.name} (${size}). Saved locally when under 2 MB.`
+          : externalUrl
+            ? `Linked external resource (${externalUrl}).`
+            : 'Newly added study material.'
+      });
+
+      savePortalData();
+      form.reset();
+      const info = document.getElementById(infoId);
+      if (info) {
+        info.textContent = '';
+        info.classList.add('hidden');
+      }
+    }
+
+    async function handleInlineAddMaterial(e) {
+      e.preventDefault();
+      await addMaterialFromForm(e.target, 'inline-file-input', 'inline-file-info');
+      toggleInlineUploadPanel();
+      renderMaterials();
+      showToast('New study material uploaded & saved to PC!');
+    }
+
+    async function handleAddMaterial(e) {
+      e.preventDefault();
+      await addMaterialFromForm(e.target, 'admin-file-input', 'admin-file-info');
+      closeAdminModal();
+      switchTab('materials');
+      showToast('New study material added & saved to PC!');
+    }
+
+    function handleAddRecorded(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const rawTags = (fd.get('tags') || '').split(',').map(t => t.trim()).filter(Boolean);
+      recordedClasses.unshift({
+        id: 'r' + Date.now(),
+        title: fd.get('title').trim(),
+        subject: fd.get('subject'),
+        duration: fd.get('duration').trim() || '45:00',
+        teacher: fd.get('teacher').trim(),
+        tags: rawTags.length ? rawTags : ['Recorded'],
+        date: 'Just now',
+        link: fd.get('link').trim() || 'https://www.youtube.com'
+      });
+      savePortalData();
+      closeAdminModal();
+      e.target.reset();
+      switchTab('recorded');
+      showToast('New recorded class published & saved to PC!');
+    }
+
+    // ==================== ENROLLMENT & MANAGEMENT ====================
+    function generateNextStudentId() {
+      const base = 2601 + students.length + enrollments.filter(e => e.status === 'Approved').length;
+      return `LG-${base}`;
+    }
+
+    function handleEnrollmentSubmit(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const entry = {
+        id: 'ENR-' + String(Date.now()).slice(-4),
+        assignedId: generateNextStudentId(),
+        name: fd.get('name').trim(),
+        phone: fd.get('phone').trim(),
+        batch: fd.get('batch'),
+        institution: (fd.get('institution') || '').trim() || 'Not specified',
+        guardian: (fd.get('guardian') || '').trim() || 'Not specified',
+        notes: (fd.get('notes') || '').trim(),
+        status: 'Pending',
+        submittedAt: new Date().toLocaleDateString()
+      };
+      enrollments.unshift(entry);
+      savePortalData();
+      e.target.reset();
+      renderEnrollments();
+      showToast(`Enrollment submitted for ${entry.name}!`);
+    }
+
+    function updateEnrollmentStatus(id, status) {
+      if (!isAdminUnlocked) {
+        openAdminModal();
+        showToast('Unlock Admin Quick Add to manage enrollments.', 'error');
+        return;
+      }
+      const item = enrollments.find(x => x.id === id);
+      if (!item) return;
+      item.status = status;
+      savePortalData();
+      renderEnrollments();
+      showToast(`${item.name} marked as ${status}.`);
+    }
+
+    function deleteEnrollment(id) {
+      if (!isAdminUnlocked) {
+        openAdminModal();
+        showToast('Unlock Admin Quick Add to delete enrollments.', 'error');
+        return;
+      }
+      enrollments = enrollments.filter(x => x.id !== id);
+      savePortalData();
+      renderEnrollments();
+      showToast('Enrollment record removed.');
+    }
+
+    function renderEnrollments() {
+      const badge = document.getElementById('enrollment-count-badge');
+      const filterChips = document.getElementById('enrollment-filter-chips');
+      const list = document.getElementById('enrollment-list');
+      if (!badge || !filterChips || !list) return;
+
+      const pendingCount = enrollments.filter(e => e.status === 'Pending').length;
+      badge.textContent = `${enrollments.length} Total • ${pendingCount} Pending`;
+
+      const statuses = ['All', 'Pending', 'Approved', 'Rejected'];
+      filterChips.innerHTML = statuses.map(st => `
+        <button type="button" onclick="selectedEnrollmentStatus='${st}'; renderEnrollments();"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${selectedEnrollmentStatus === st ? 'bg-cyan-500 text-slate-950' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'}">
+          ${st}
+        </button>
+      `).join('');
+
+      const filtered = enrollments.filter(e => selectedEnrollmentStatus === 'All' || e.status === selectedEnrollmentStatus);
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="rounded-xl p-8 text-center bg-slate-950/50 border border-slate-800 text-xs text-slate-400">No enrollment applications in this view yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(e => {
+        const statusStyle = e.status === 'Approved'
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          : e.status === 'Rejected'
+            ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+            : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+
+        const adminActions = isAdminUnlocked ? `
+          <div class="flex flex-wrap items-center gap-1.5 mt-3 pt-3 border-t border-slate-800/80">
+            <button type="button" onclick="updateEnrollmentStatus('${e.id}', 'Approved')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">Approve</button>
+            <button type="button" onclick="updateEnrollmentStatus('${e.id}', 'Rejected')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold">Reject</button>
+            <button type="button" onclick="deleteEnrollment('${e.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold ml-auto">Remove</button>
+          </div>
+        ` : '';
+
+        return `
+          <div class="rounded-xl p-4 bg-slate-950/60 border border-slate-800/90">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-display font-bold text-white text-sm">${e.name}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] font-mono text-cyan-300">${e.assignedId}</span>
+                  <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${statusStyle}">${e.status}</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">${e.batch} • ${e.institution} • ${e.phone}</p>
+                ${e.notes ? `<p class="text-[11px] text-slate-500 mt-1">Note: ${e.notes}</p>` : ''}
+              </div>
+              <span class="text-[10px] text-slate-500">${e.submittedAt}</span>
+            </div>
+            ${adminActions}
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDemoChips();
+      renderFilterChips();
+      renderEnrollments();
+      switchTab('results');
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
